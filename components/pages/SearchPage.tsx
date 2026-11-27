@@ -534,7 +534,7 @@ export default function SearchPage() {
             system === 'swipe' &&
             cardIndex >= 0 &&
             cardIndex < documents.length && (
-              <div className="relative w-full min-h-[360px] sm:min-h-[420px] md:min-h-[460px]">
+              <div className="relative w-full min-h-90 sm:min-h-105 md:min-h-115">
                 <motion.div
                   style={{ rotate }}
                   drag="x"
