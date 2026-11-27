@@ -160,7 +160,7 @@ export default function ResetPasswordPage() {
         />
       </div>
 
-      <div className="flex flex-col gap-y-2 grow w-full max-w-screen-md place-self-center text-gray-300 min-h-screen z-40">
+      <div className="flex flex-col gap-y-2 grow w-full max-w-screen-md mx-auto text-gray-300 min-h-screen z-40">
         <AnimatePresence>
           <motion.div
             className="fixed inset-0 z-110 flex items-center justify-center"

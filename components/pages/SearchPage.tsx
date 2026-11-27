@@ -331,7 +331,7 @@ export default function SearchPage() {
         <AuthComponent onLoggedIn={getUserAccess} setIsAuthVisible={setIsAuthVisible} />
       )}
 
-      <div className="relative z-40 flex flex-col gap-y-2 grow w-full max-w-3xl place-self-center text-gray-300 min-h-screen">
+      <div className="relative z-40 flex flex-col gap-y-2 grow w-full max-w-3xl mx-auto text-gray-300 min-h-screen">
         <header className="mb-6 px-4 lg:px-0 py-8 z-80">
           <SiteNav />
 

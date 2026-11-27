@@ -8,7 +8,7 @@
 export default function ArticleLoading() {
   return (
     <div className="relative w-full overflow-hidden">
-      <div className="relative z-40 flex flex-col grow w-full max-w-3xl place-self-center min-h-screen px-4 lg:px-0 py-8">
+      <div className="relative z-40 flex flex-col grow w-full max-w-3xl mx-auto min-h-screen px-4 lg:px-0 py-8">
         <div className="h-4 w-28 rounded bg-black/10 mb-6" />
 
         <div

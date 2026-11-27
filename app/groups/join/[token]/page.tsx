@@ -131,7 +131,7 @@ export default function JoinGroupPage() {
         <AuthComponent onLoggedIn={loadPreview} setIsAuthVisible={setIsAuthVisible} />
       )}
 
-      <div className="relative z-40 flex flex-col items-center w-full max-w-lg place-self-center min-h-screen px-4 py-8">
+      <div className="relative z-40 flex flex-col items-center w-full max-w-lg mx-auto min-h-screen px-4 py-8">
         <SiteNav />
 
         <main className="grow flex flex-col items-center justify-center w-full">
