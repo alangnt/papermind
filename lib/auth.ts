@@ -81,29 +81,69 @@ export function createRefreshToken(
 }
 
 /**
- * Verify an access token and return the payload
+ * Checks the shape of a verified payload rather than trusting the cast.
+ *
+ * `sub` goes straight into a `findOne({ username })` in withAuth and the
+ * refresh route, so it must be a string: an object such as `{ $ne: '' }` there
+ * is a query operator, and would match whichever user the database returns
+ * first. A valid signature makes that unlikely, not impossible — it only takes
+ * the signing key leaking, or a token minted by other code with the same key.
  */
-export function verifyAccessToken(token: string): TokenPayload {
-  const payload = jwt.verify(token, getSecretKey(), { algorithms: [ALGORITHM] }) as TokenPayload;
+function toTokenPayload(
+  decoded: string | jwt.JwtPayload,
+  type: 'access' | 'refresh'
+): TokenPayload {
+  if (typeof decoded !== 'object' || decoded === null) {
+    throw new Error('Invalid token payload');
+  }
 
-  if (payload.type !== 'access') {
+  const { sub, tokenVersion } = decoded;
+
+  if (decoded.type !== type) {
     throw new Error('Invalid token type');
   }
 
-  return payload;
+  if (typeof sub !== 'string' || sub.length === 0) {
+    throw new Error('Invalid token subject');
+  }
+
+  if (tokenVersion !== undefined && typeof tokenVersion !== 'number') {
+    throw new Error('Invalid token version');
+  }
+
+  return { sub, type, tokenVersion };
+}
+
+/**
+ * Verify an access token and return the payload
+ */
+export function verifyAccessToken(token: string): TokenPayload {
+  return toTokenPayload(jwt.verify(token, getSecretKey(), { algorithms: [ALGORITHM] }), 'access');
 }
 
 /**
  * Verify a refresh token and return the payload
  */
 export function verifyRefreshToken(token: string): TokenPayload {
-  const payload = jwt.verify(token, getRefreshSecretKey(), {
-    algorithms: [REFRESH_ALGORITHM],
-  }) as TokenPayload;
+  return toTokenPayload(
+    jwt.verify(token, getRefreshSecretKey(), { algorithms: [REFRESH_ALGORITHM] }),
+    'refresh'
+  );
+}
 
-  if (payload.type !== 'refresh') {
-    throw new Error('Invalid token type');
-  }
+/**
+ * The sign-in form's two fields, or null if either is missing or not text.
+ *
+ * `FormData.get` returns `string | File | null`, and the username goes into a
+ * `findOne`, so a cast is not enough: a file upload in that field would be
+ * handed to the query as an object.
+ */
+export function readCredentials(form: FormData): { username: string; password: string } | null {
+  const username = form.get('username');
+  const password = form.get('password');
 
-  return payload;
+  if (typeof username !== 'string' || typeof password !== 'string') return null;
+  if (!username || !password) return null;
+
+  return { username, password };
 }

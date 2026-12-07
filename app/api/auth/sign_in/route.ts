@@ -1,19 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCollection } from '@/lib/mongodb';
-import { verifyPassword, createAccessToken, createRefreshToken, hashPassword } from '@/lib/auth';
+import {
+  verifyPassword,
+  createAccessToken,
+  createRefreshToken,
+  hashPassword,
+  readCredentials,
+} from '@/lib/auth';
 import { UserInDB } from '@/types/models';
 import { checkSignInRateLimit, getClientIp, resetRateLimit } from '@/lib/ratelimit';
 
 export async function POST(req: NextRequest) {
   try {
     // Parse form-urlencoded data
-    const formData = await req.formData();
-    const username = formData.get('username') as string;
-    const password = formData.get('password') as string;
+    const credentials = readCredentials(await req.formData());
 
-    if (!username || !password) {
+    if (!credentials) {
       return NextResponse.json({ error: 'Username and password are required' }, { status: 400 });
     }
+
+    const { username, password } = credentials;
 
     // Rate limiting: Check before processing
     const clientIp = getClientIp(req.headers);
